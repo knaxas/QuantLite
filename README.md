@@ -1,158 +1,80 @@
 # QuantLite – Market Intelligence
 
-Watchlist, Charts und eine nachrichtenbasierte Sentiment-Prognose für Aktien.
-Kostenlos, ohne API-Keys (Yahoo Finance + Google News RSS über CORS-Proxys).
+**QuantLite ist eine kostenlose Web-App, mit der du Aktien beobachtest, Nachrichten auswertest und
+dein Depot im Blick behältst.** Sie läuft im Browser auf Computer und Handy, ohne Anmeldung und
+ohne Installation.
 
-## Warum ein Proxy?
+### [→ QuantLite öffnen](https://knaxas.github.io/QuantLite/)
 
-Browser dürfen Yahoo Finance und Google News nicht direkt abfragen (CORS).
-Die Anfragen laufen deshalb über einen Proxy. Die öffentlichen Gratis-Proxys
-sind meist überlastet oder gesperrt – zuverlässig ist nur ein **eigener**.
+## Was kann QuantLite?
 
-## Hosting auf GitHub Pages (kein Python nötig)
+- **Watchlist:** Aktien per Name oder Ticker hinzufügen und ihre Kurse verfolgen. DAX, S&P 500,
+  Nasdaq und Bitcoin siehst du immer auf einen Blick.
+- **Charts:** Kursverläufe von einem Tag bis fünf Jahre, als Linie, als Kerzen oder in der
+  TradingView-Ansicht.
+- **Prognose:** QuantLite wertet deutsche und englische Nachrichten zu einer Aktie aus, fasst die
+  Stimmung zusammen und schätzt ein Kursziel für die nächsten sechs Monate.
+- **Trends und Potenzial:** die meistgehandelten Aktien, die Gewinner und Verlierer des Tages und
+  eine Rangliste der Aktien mit dem größten geschätzten Kursplus.
+- **Virtuelles Depot:** Trag deine Aktien, ETFs und Kryptowerte ein oder importiere sie als CSV aus
+  Trade Republic. Du siehst Wert, Gewinn oder Verlust und Aufteilung in Euro, dazu Hinweise,
+  etwa auf Klumpenrisiken.
+- **Kursalarme:** Auf Wunsch bekommst du eine Push-Nachricht, wenn eine Aktie deinen Wunschpreis
+  erreicht oder sich an einem Tag um mindestens 5 % bewegt, auch bei geschlossener App.
 
-**1. Eigenen Proxy anlegen (Cloudflare Worker, kostenlos)**
+QuantLite zeigt nur Informationen an. Kaufen oder verkaufen kannst du damit nichts.
 
-1. Auf https://dash.cloudflare.com ein kostenloses Konto anlegen.
-2. *Workers & Pages* → *Create* → *Create Worker* → Name z. B. `quantlite-proxy` → *Deploy*.
-3. *Edit code* → den Inhalt komplett durch [`proxy/cloudflare-worker.js`](proxy/cloudflare-worker.js) ersetzen → *Deploy*.
-4. Testen: `https://quantlite-proxy.<dein-name>.workers.dev/?url=https%3A%2F%2Fquery1.finance.yahoo.com%2Fv8%2Ffinance%2Fchart%2FAAPL`
-   sollte JSON anzeigen.
-5. Die Worker-URL in [`js/config.js`](js/config.js) bei `proxyUrl` eintragen.
+## So legst du los
 
-**2. Seite veröffentlichen**
+1. [QuantLite öffnen](https://knaxas.github.io/QuantLite/).
+2. Oben im Suchfeld eine Aktie eingeben, zum Beispiel „Rheinmetall“ oder „AAPL“.
+3. Die Aktie auswählen und auf **Prognose erstellen** tippen.
+4. Optional: Unter **Depot** eigene Positionen eintragen oder importieren.
 
-1. Projekt in ein GitHub-Repository pushen.
-2. Repository → *Settings* → *Pages* → *Source: Deploy from a branch* → Branch `main`, Ordner `/ (root)` → *Save*.
-3. Nach ~1 Minute läuft die App unter `https://<dein-name>.github.io/<repo>/`.
+### Als App auf dem Handy
 
-Optional: In `proxy/cloudflare-worker.js` bei `ALLOWED_ORIGINS` deine
-GitHub-Pages-Adresse eintragen, damit nur deine Seite den Worker nutzen kann.
+- **iPhone (Safari):** Teilen-Symbol → *Zum Home-Bildschirm*
+- **Android (Chrome):** Menü ⋮ → *App installieren* oder *Zum Startbildschirm hinzufügen*
 
-## Lokal entwickeln
+Kursalarme schaltest du über das Zahnrad ein. Auf dem iPhone brauchst du dafür iOS 16.4 oder neuer
+und musst QuantLite vom Home-Bildschirm aus öffnen.
 
-- **Mit eigenem Worker** (in `js/config.js` eingetragen): einfach `index.html`
-  oder VS Code Live Server öffnen.
-- **Ohne Worker:** `python start.py` → öffnet http://localhost:8787 mit einem
-  lokalen Proxy. Python wird nur dafür gebraucht, nicht für GitHub Pages.
+## Wie entsteht die Prognose?
 
-## Als App auf dem Handy
+1. **Nachrichten bewerten:** Ein Wörterbuch mit Finanzbegriffen stuft Artikel als positiv, negativ
+   oder neutral ein. „Gewinnwarnung“ zählt zum Beispiel stark negativ.
+2. **Kursziel schätzen:** Das Modell verbindet die durchschnittliche Marktentwicklung mit dem
+   bisherigen Trend der Aktie und der Nachrichtenlage. Dazu zeigt es eine Spanne, die sich nach den
+   Kursschwankungen richtet.
 
-QuantLite bringt ein Web-App-Manifest mit und läuft vom Homescreen aus im
-Vollbild – ohne Browser-Leiste, mit eigenem Icon:
+**Wie gut ist das?** Im Test mit 24 Aktien über 8 Jahre (1.888 Prognosen) stimmte die Richtung in
+64 % der Fälle, und der Kurs lag in 69 % der Fälle innerhalb der Spanne. Etwa jede dritte Prognose
+lag also daneben. Verlass dich bei Geldentscheidungen nicht darauf.
 
-- **iPhone (Safari):** Teilen-Symbol → *Zum Home-Bildschirm*.
-- **Android (Chrome):** Menü ⋮ → *App installieren* bzw. *Zum Startbildschirm hinzufügen*.
+## Was passiert mit meinen Daten?
 
-Voraussetzung: Die Seite läuft über **https** (z. B. GitHub Pages).
+- Es gibt kein Benutzerkonto. Watchlist und Depot werden in deinem Browser gespeichert. Löschst du
+  dort die Websitedaten, sind sie weg.
+- Kurse und Nachrichten ruft die App über einen Zwischenserver ab. Er erfährt dabei, welche Aktien
+  abgefragt werden.
+- Nur wenn du Push einschaltest, werden deine Kursalarme und die Aktienkürzel aus Watchlist und
+  Depot auf dem Server gespeichert. Stückzahlen und Kaufpreise gehören nicht dazu.
 
-## Direkte Links
+Kursdaten stammen von Yahoo Finance, Nachrichten von Bing News, die zusätzliche Chart-Ansicht von
+TradingView.
 
-Jede Ansicht hat eine eigene Adresse, die man teilen oder als Lesezeichen speichern kann:
+## Aktien teilen
 
-| Adresse | Zeigt |
-|---|---|
-| `…/watchlist/nvda` | NVIDIA, Seitenleiste „Watchlist“ |
-| `…/trends/aapl` | Apple, Seitenleiste „Trends“ |
-| `…/potenzial/amd` | AMD, Seitenleiste „Potenzial“ |
-| `…/aktie/rheinmetall` | Sucht nach Name oder Ticker (diesen Link erzeugt auch „Teilen“) |
-| `…/depot`, `…/depot/aktien`, `…/depot/krypto` | Depot (gesamt / gefiltert) |
+Jede Aktie hat eine eigene Adresse, die du verschicken oder als Lesezeichen speichern kannst, zum
+Beispiel [`…/aktie/rheinmetall`](https://knaxas.github.io/QuantLite/aktie/rheinmetall) oder
+[`…/watchlist/nvda`](https://knaxas.github.io/QuantLite/watchlist/nvda).
 
-Statt des Tickers funktioniert auch der Name (`/watchlist/nvidia`). GitHub Pages kennt keine
-Unterseiten – `404.html` leitet solche Adressen deshalb an die App weiter (`js/router.js`).
+## Selbst hosten oder mitentwickeln
 
-## So entsteht die Prognose
+QuantLite besteht aus HTML, CSS und JavaScript, ohne Framework und ohne API-Schlüssel. Einrichtung,
+Projektstruktur und Modelldetails stehen in [ENTWICKLUNG.md](ENTWICKLUNG.md).
 
-- **Sentiment:** Bing-News (DE + EN) werden mit einem Finanz-Lexikon bewertet. Artikel, die das
-  Unternehmen nicht erwähnen, zählen nur zu 30 %; bei wenigen Artikeln wird der Score zur Mitte gedämpft.
-- **Kursziel (6 Monate):** Marktdurchschnitt 7 % p. a. + eigener Trend (statistisch stark gedämpft)
-  + 12-Monats-Momentum + Nachrichtenlage (gewichtet nach Konfidenz). Spanne aus aktueller und
-  langfristiger Volatilität.
-- **Backtest** (24 Aktien, 8 Jahre, 1.888 Prognosen): Richtung in 64 % der Fälle richtig, Kurs in
-  69 % der Fälle innerhalb der Spanne. Das alte Modell lag bei 60 % – schlechter als einfach den
-  Marktdurchschnitt anzunehmen. Kursprognosen bleiben grundsätzlich unsicher.
-
-## Push-Benachrichtigungen
-
-Kursalarme („NVIDIA über 170 €“) und starke Kursbewegungen (±5 % am Tag) kommen als echte
-Push-Nachricht aufs Handy – auch wenn die App geschlossen ist. Der Cloudflare Worker prüft dafür
-alle 10 Minuten die Kurse.
-
-**Einmalig in Cloudflare einrichten:**
-
-1. *Storage & Databases* → *KV* → *Create* → Name `quantlite`.
-2. Worker `quantlite-proxy` → *Settings* → *Bindings* → *Add* → *KV namespace* →
-   Variablenname **`QL_KV`**, Namespace `quantlite` → speichern.
-3. *Settings* → *Trigger events* → *Add* → *Cron Triggers* → `*/10 * * * *` → speichern.
-4. *Edit code* → Inhalt von `proxy/cloudflare-worker.js` einfügen → *Deploy*.
-
-**Auf dem iPhone:** QuantLite über *Teilen → Zum Home-Bildschirm* installieren, von dort öffnen,
-dann Zahnrad → *Push-Benachrichtigungen* einschalten und erlauben (ab iOS 16.4).
-
-## Projektstruktur
-
-```
-QuantLite/
-├── index.html            Seitengerüst (nur HTML, kein Inline-CSS/JS)
-├── 404.html              Leitet direkte Links (z. B. /watchlist/nvda) an die App weiter
-├── sw.js                 Service Worker: zeigt Push-Benachrichtigungen an
-├── manifest.json         Web-App-Manifest (Name, Farben, Icons)
-├── icons/                App-Icons (SVG + PNG für Android/iOS)
-├── start.py              Optional: lokaler Server + Proxy (nur für Entwicklung)
-├── proxy/
-│   └── cloudflare-worker.js   Eigener Proxy + Push-Server (Kursalarme per Cron) für GitHub Pages
-│
-├── css/
-│   ├── base.css          Design-Tokens (Farben, Schrift, Radien), Reset
-│   ├── layout.css        Header, Sidebar, Hauptbereich, Footer, Responsive
-│   ├── components.css    Buttons, Suchfeld, Segmented Control, Karten, Toasts
-│   ├── watchlist.css     Seitenleiste mit Aktienliste
-│   ├── detail.css        Kurs-Header, Chart-Karte, Kennzahlen
-│   ├── insights.css      Tabs „KI-Prognose“ und „Alle Artikel“
-│   ├── depot.css         Depot-Ansicht und Eingabe-Dialog
-│   └── mobile.css        Anpassungen für Handys (wird zuletzt geladen)
-│
-└── js/                   (Ladereihenfolge wie in index.html)
-    ├── config.js         ← Einstellungen: proxyUrl = URL deines Cloudflare Workers
-    ├── utils.js          Hilfsfunktionen: DOM, Formatierung, Speicher, Toasts
-    ├── proxy.js          Proxy-Kette: eigener Worker → start.py → Gratis-Proxys
-    ├── yahoo.js          Kursdaten und Symbolsuche (Yahoo Finance)
-    ├── news.js           Google-News-RSS laden und bereinigen
-    ├── sentiment.js      Lexikon, Sentiment-Analyse, Kurzfazit, Kernaussagen
-    ├── target.js         Kursziel in 6 Monaten (Trend + Volatilität + Sentiment)
-    ├── state.js          App-Zustand, Watchlist & Depot (LocalStorage)
-    ├── linechart.js      Animierter Linien-Chart (Morphing + Scrubbing)
-    ├── watchlist.js      Seitenleiste: anzeigen, hinzufügen, entfernen
-    ├── trends.js         Sidebar-Tab „Trends“ + Umschalten der Sidebar-Tabs
-    ├── potential.js      Sidebar-Tab „Potenzial“ (größtes Kursplus in 6 Monaten)
-    ├── quote.js          Kurs-Header und Kennzahlen
-    ├── chart.js          Linie / Kerzen / TradingView
-    ├── insights.js       Prognose-Ablauf und die beiden Tabs
-    ├── depot.js          Virtuelles Depot (Bewertung in €, Aktien/Krypto, Verlauf)
-    ├── depot-forecast.js Depot-Prognose: Ausblick, Signale, Empfehlungen
-    ├── import.js         CSV-Import (Trade-Republic-Transaktionsexport)
-    ├── router.js         Adressen wie /watchlist/nvda ↔ App-Zustand
-    ├── overview.js       Markt-Kacheln, Handy-Übersicht/Detail, Teilen
-    ├── notifications.js  Einstellungen, Push an/aus, Kursalarme
-    └── app.js            Events, Börsenstatus, Start
-```
-
-## Wo ändere ich was?
-
-| Ich möchte …                          | Datei                |
-|---------------------------------------|----------------------|
-| Farben / Schrift / Abstände anpassen  | `css/base.css`       |
-| Standard-Aktien der Watchlist ändern  | `js/state.js`        |
-| Sentiment-Begriffe ergänzen           | `js/sentiment.js`    |
-| Texte der Prognose ändern             | `js/sentiment.js` (`THEMES`, `OUTLOOK`) |
-| Einen weiteren CORS-Proxy hinzufügen  | `js/proxy.js`        |
-| Kursziel-Modell anpassen              | `js/target.js` (Konstanten oben) |
-| Gewichtung irrelevanter Artikel       | `js/sentiment.js` (`IRRELEVANT_WEIGHT`, `SCORE_SHRINK`) |
-| Andere Trend-Listen anzeigen          | `js/trends.js` (`TREND_GROUPS`)  |
-| Aktien im Potenzial-Ranking ändern    | `js/potential.js` (`POTENTIAL_UNIVERSE`) |
-| Chart-Animation (Dauer) anpassen      | `js/linechart.js` (`LC_DURATION`) |
-| Regeln für Depot-Empfehlungen ändern  | `js/depot-forecast.js` (`positionSignal`, `depotHints`) |
-| App-Name / Farben auf dem Handy       | `manifest.json`      |
+---
 
 > **Hinweis:** Alle Daten, Sentiment-Analysen und Prognosen dienen ausschließlich
 > Informations- und Demonstrationszwecken und stellen keine Anlageberatung dar.
